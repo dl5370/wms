@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wenhao.wms.mapper.InventoryMapper">
+
+    <resultMap id="BaseResultMap" type="com.wenhao.wms.entity.Inventory">
+        <id column="id" property="id"/>
+        <result column="product_id" property="productId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="min_quantity" property="minQuantity"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.wenhao.wms.entity.Inventory">
+        INSERT INTO inventory (product_id, quantity, min_quantity)
+        VALUES (#{productId}, #{quantity}, #{minQuantity})
+    </insert>
+
+    <update id="update" parameterType="com.wenhao.wms.entity.Inventory">
+        UPDATE inventory
+        <set>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="minQuantity != null">min_quantity = #{minQuantity},</if>
+        </set>
+        WHERE product_id = #{productId}
+    </update>
+
+    <update id="updateQuantity">
+        UPDATE inventory SET quantity = #{quantity} WHERE product_id = #{productId}
+    </update>
+
+    <update id="updateMinQuantity">
+        UPDATE inventory SET min_quantity = #{minQuantity} WHERE product_id = #{productId}
+    </update>
+
+    <select id="selectByProductId" parameterType="long" resultMap="BaseResultMap">
+        SELECT * FROM inventory WHERE product_id = #{productId}
+    </select>
+
+    <select id="selectList" parameterType="com.wenhao.wms.dto.InventoryDTO" resultType="map">
+        SELECT
+            i.id,
+            i.product_id AS productId,
+            p.product_code AS productCode,
+            p.product_name AS productName,
+            p.unit,
+            i.quantity,
+            i.min_quantity AS minQuantity,
+            CASE
+                WHEN i.quantity &lt; i.min_quantity THEN '低于预警值'
+                ELSE '正常'
+            END AS alertStatus,
+            i.update_time AS updateTime
+        FROM inventory i
+        INNER JOIN product p ON i.product_id = p.id
+        <where>
+            <if test="productCode != null and productCode != ''">
+                AND p.product_code LIKE CONCAT('%', #{productCode}, '%')
+            </if>
+            <if test="productName != null and productName != ''">
+                AND p.product_name LIKE CONCAT('%', #{productName}, '%')
+            </if>
+            <if test="lowStock != null and lowStock == true">
+                AND i.quantity &lt; i.min_quantity
+            </if>
+        </where>
+        ORDER BY i.update_time DESC
+        <if test="pageNum != null and pageSize != null">
+            LIMIT #{pageSize} OFFSET #{pageNum}
+        </if>
+    </select>
+
+    <select id="countList" parameterType="com.wenhao.wms.dto.InventoryDTO" resultType="long">
+        SELECT COUNT(*)
+        FROM inventory i
+        INNER JOIN product p ON i.product_id = p.id
+        <where>
+            <if test="productCode != null and productCode != ''">
+                AND p.product_code LIKE CONCAT('%', #{productCode}, '%')
+            </if>
+            <if test="productName != null and productName != ''">
+                AND p.product_name LIKE CONCAT('%', #{productName}, '%')
+            </if>
+            <if test="lowStock != null and lowStock == true">
+                AND i.quantity &lt; i.min_quantity
+            </if>
+        </where>
+    </select>
+
+    <select id="selectDetailByProductId" parameterType="long" resultType="map">
+        SELECT
+            p.id AS productId,
+            p.product_code AS productCode,
+            p.product_name AS productName,
+            p.unit,
+            p.price,
+            i.quantity,
+            i.min_quantity AS minQuantity,
+            COALESCE(sr.totalIn, 0) AS totalIn,
+            COALESCE(sr.totalOut, 0) AS totalOut,
+            (COALESCE(sr.totalIn, 0) - COALESCE(sr.totalOut, 0)) AS calculatedQuantity,
+            CASE
+                WHEN i.quantity = (COALESCE(sr.totalIn, 0) - COALESCE(sr.totalOut, 0)) THEN '一致'
+                ELSE '不一致'
+            END AS consistencyStatus,
+            CASE
+                WHEN i.quantity &lt; i.min_quantity THEN '低于预警值'
+                ELSE '正常'
+            END AS alertStatus,
+            i.update_time AS updateTime
+        FROM product p
+        LEFT JOIN inventory i ON p.id = i.product_id
+        LEFT JOIN (
+            SELECT
+                product_id,
+                SUM(CASE WHEN type = 'IN' THEN quantity ELSE 0 END) AS totalIn,
+                SUM(CASE WHEN type = 'OUT' THEN quantity ELSE 0 END) AS totalOut
+            FROM stock_record
+            WHERE product_id = #{productId}
+            GROUP BY product_id
+        ) sr ON p.id = sr.product_id
+        WHERE p.id = #{productId}
+    </select>
+
+</mapper>

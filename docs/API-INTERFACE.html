@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存管理系统 (WMS) - API接口文档</title>
+    <style>
+        @media print {
+            @page {
+                margin: 2cm;
+                size: A4;
+            }
+            body {
+                margin: 0;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "SimSun", Arial, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #34495e;
+            font-size: 26px;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+            background: #f8f9fa;
+            padding: 15px;
+            padding-left: 20px;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 22px;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 3px solid #95a5a6;
+        }
+
+        h4 {
+            color: #666;
+            font-size: 16px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .meta {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .method-badge {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        table th {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        table td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .api-card {
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            background: #f8f9fa;
+        }
+
+        .api-header {
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .api-url {
+            font-family: "Courier New", Consolas, monospace;
+            font-size: 16px;
+            color: #2c3e50;
+            background: #ecf0f1;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: "Courier New", Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .note-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .note-danger {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .note-info {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .button-group {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 5px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: background 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .button:hover {
+            background: #2980b9;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            border: none;
+            padding: 0;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            margin: 8px 0;
+        }
+
+        .toc a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .required {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .optional {
+            color: #95a5a6;
+        }
+
+        .status-code {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 13px;
+            font-family: "Courier New", monospace;
+        }
+
+        .status-200 {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-400 {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-404 {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .highlight {
+            background: #ffeb3b;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .section-divider {
+            border-top: 2px dashed #dee2e6;
+            margin: 40px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>库存管理系统 (WMS) - API接口文档 <span class="badge">v1.0</span></h1>
+        <div class="meta">
+            版本: v1.0 | 日期: 2025-12-19 | 说明: 所有接口均使用POST方法
+        </div>
+
+        <div class="note note-success">
+            <strong>📌 文档说明</strong><br>
+            ✓ <strong>统一POST方法</strong>：所有接口使用POST请求<br>
+            ✓ <strong>RESTful风格</strong>：规范的URL设计<br>
+            ✓ <strong>统一响应格式</strong>：code/message/data结构<br>
+            ✓ <strong>完整错误码</strong>：涵盖所有业务场景<br>
+            ✓ <strong>真实示例</strong>：包含成功、失败、预警等多种场景
+        </div>
+
+        <div class="button-group no-print">
+            <button class="button" onclick="window.print()">打印/导出PDF</button>
+            <button class="button" onclick="window.location.href='#toc'">返回目录</button>
+        </div>
+
+        <!-- 目录 -->
+        <div class="toc" id="toc">
+            <h3>📑 目录</h3>
+            <ul>
+                <li><a href="#product">1. 商品管理接口（4个）</a>
+                    <ul style="padding-left: 20px;">
+                        <li><a href="#product-add">1.1 添加商品</a></li>
+                        <li><a href="#product-list">1.2 查询商品列表</a></li>
+                        <li><a href="#product-update">1.3 修改商品信息</a></li>
+                        <li><a href="#product-delete">1.4 删除商品</a></li>
+                    </ul>
+                </li>
+                <li><a href="#inventory">2. 库存管理接口（3个）</a>
+                    <ul style="padding-left: 20px;">
+                        <li><a href="#inventory-list">2.1 查看库存列表</a></li>
+                        <li><a href="#inventory-detail">2.2 查看库存详情</a></li>
+                        <li><a href="#inventory-alert">2.3 设置库存预警值</a></li>
+                    </ul>
+                </li>
+                <li><a href="#stock">3. 进出货管理接口（4个）</a>
+                    <ul style="padding-left: 20px;">
+                        <li><a href="#stock-in">3.1 商品入库</a></li>
+                        <li><a href="#stock-out">3.2 商品出库</a></li>
+                        <li><a href="#stock-records">3.3 查询进出货记录</a></li>
+                        <li><a href="#stock-filter">3.4 按条件筛选记录</a></li>
+                    </ul>
+                </li>
+                <li><a href="#response">4. 通用响应格式</a></li>
+                <li><a href="#error">5. 错误码说明</a></li>
+            </ul>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- 1. 商品管理接口 -->
+        <section id="product">
+            <h2>1. 商品管理接口</h2>
+
+            <!-- 1.1 添加商品 -->
+            <div class="api-card" id="product-add">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">1.1 添加商品</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/product/add
+                    </div>
+                    <p><strong>接口描述</strong>: 添加新的商品信息</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>productCode</td>
+                        <td>String</td>
+                        <td><span class="required">是</span></td>
+                        <td>商品编号（唯一）</td>
+                        <td>"P001"</td>
+                    </tr>
+                    <tr>
+                        <td>productName</td>
+                        <td>String</td>
+                        <td><span class="required">是</span></td>
+                        <td>商品名称</td>
+                        <td>"笔记本电脑"</td>
+                    </tr>
+                    <tr>
+                        <td>category</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品分类</td>
+                        <td>"电子产品"</td>
+                    </tr>
+                    <tr>
+                        <td>unit</td>
+                        <td>String</td>
+                        <td><span class="required">是</span></td>
+                        <td>计量单位</td>
+                        <td>"台"</td>
+                    </tr>
+                    <tr>
+                        <td>price</td>
+                        <td>BigDecimal</td>
+                        <td><span class="optional">否</span></td>
+                        <td>单价</td>
+                        <td>5999.00</td>
+                    </tr>
+                    <tr>
+                        <td>description</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品描述</td>
+                        <td>"ThinkPad X1 Carbon"</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "productCode": "P001",
+  "productName": "笔记本电脑",
+  "category": "电子产品",
+  "unit": "台",
+  "price": 5999.00,
+  "description": "ThinkPad X1 Carbon"
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "添加成功",
+  "data": {
+    "id": 1,
+    "productCode": "P001",
+    "productName": "笔记本电脑",
+    "category": "电子产品",
+    "unit": "台",
+    "price": 5999.00,
+    "description": "ThinkPad X1 Carbon",
+    "createTime": "2025-12-19 10:00:00",
+    "updateTime": "2025-12-19 10:00:00"
+  }
+}</pre></div>
+            </div>
+
+            <!-- 1.2 查询商品列表 -->
+            <div class="api-card" id="product-list">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">1.2 查询商品列表</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/product/list
+                    </div>
+                    <p><strong>接口描述</strong>: 分页查询商品列表，支持按商品编号、名称、分类筛选</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>pageNum</td>
+                        <td>Integer</td>
+                        <td><span class="optional">否</span></td>
+                        <td>页码（默认1）</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>pageSize</td>
+                        <td>Integer</td>
+                        <td><span class="optional">否</span></td>
+                        <td>每页数量（默认10）</td>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <td>productCode</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品编号（模糊查询）</td>
+                        <td>"P001"</td>
+                    </tr>
+                    <tr>
+                        <td>productName</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品名称（模糊查询）</td>
+                        <td>"笔记本"</td>
+                    </tr>
+                    <tr>
+                        <td>category</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品分类</td>
+                        <td>"电子产品"</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "pageNum": 1,
+  "pageSize": 10,
+  "productName": "笔记本"
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "查询成功",
+  "data": {
+    "total": 1,
+    "pageNum": 1,
+    "pageSize": 10,
+    "pages": 1,
+    "list": [
+      {
+        "id": 1,
+        "productCode": "P001",
+        "productName": "笔记本电脑",
+        "category": "电子产品",
+        "unit": "台",
+        "price": 5999.00,
+        "description": "ThinkPad X1 Carbon",
+        "createTime": "2025-12-19 10:00:00",
+        "updateTime": "2025-12-19 10:00:00"
+      }
+    ]
+  }
+}</pre></div>
+            </div>
+
+            <!-- 1.3 修改商品信息 -->
+            <div class="api-card" id="product-update">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">1.3 修改商品信息</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/product/update
+                    </div>
+                    <p><strong>接口描述</strong>: 修改商品信息（商品编号不可修改）</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>id</td>
+                        <td>Long</td>
+                        <td><span class="required">是</span></td>
+                        <td>商品ID</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>productName</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品名称</td>
+                        <td>"联想笔记本电脑"</td>
+                    </tr>
+                    <tr>
+                        <td>category</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品分类</td>
+                        <td>"电子产品"</td>
+                    </tr>
+                    <tr>
+                        <td>unit</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>计量单位</td>
+                        <td>"台"</td>
+                    </tr>
+                    <tr>
+                        <td>price</td>
+                        <td>BigDecimal</td>
+                        <td><span class="optional">否</span></td>
+                        <td>单价</td>
+                        <td>6299.00</td>
+                    </tr>
+                    <tr>
+                        <td>description</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品描述</td>
+                        <td>"ThinkPad X1 Carbon Gen 11"</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "id": 1,
+  "productName": "联想笔记本电脑",
+  "price": 6299.00,
+  "description": "ThinkPad X1 Carbon Gen 11"
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "修改成功",
+  "data": {
+    "id": 1,
+    "productCode": "P001",
+    "productName": "联想笔记本电脑",
+    "category": "电子产品",
+    "unit": "台",
+    "price": 6299.00,
+    "description": "ThinkPad X1 Carbon Gen 11",
+    "createTime": "2025-12-19 10:00:00",
+    "updateTime": "2025-12-19 11:30:00"
+  }
+}</pre></div>
+            </div>
+
+            <!-- 1.4 删除商品 -->
+            <div class="api-card" id="product-delete">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">1.4 删除商品</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/product/delete
+                    </div>
+                    <p><strong>接口描述</strong>: 删除商品（需检查是否有库存和进出货记录）</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>id</td>
+                        <td>Long</td>
+                        <td><span class="required">是</span></td>
+                        <td>商品ID</td>
+                        <td>1</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "id": 1
+}</pre></div>
+
+                <h4>响应示例（成功）</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "删除成功",
+  "data": null
+}</pre></div>
+
+                <h4>响应示例（失败 - 有库存）</h4>
+                <div class="code-block"><pre>{
+  "code": 400,
+  "message": "该商品有库存，无法删除",
+  "data": {
+    "productId": 1,
+    "currentQuantity": 50
+  }
+}</pre></div>
+
+                <h4>响应示例（失败 - 有记录）</h4>
+                <div class="code-block"><pre>{
+  "code": 400,
+  "message": "该商品有进出货记录，无法删除",
+  "data": {
+    "productId": 1,
+    "recordCount": 10
+  }
+}</pre></div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- 2. 库存管理接口 -->
+        <section id="inventory">
+            <h2>2. 库存管理接口</h2>
+
+            <!-- 2.1 查看库存列表 -->
+            <div class="api-card" id="inventory-list">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">2.1 查看库存列表</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/inventory/list
+                    </div>
+                    <p><strong>接口描述</strong>: 分页查询库存列表，支持按商品编号、名称筛选，支持按库存预警筛选</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>pageNum</td>
+                        <td>Integer</td>
+                        <td><span class="optional">否</span></td>
+                        <td>页码（默认1）</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>pageSize</td>
+                        <td>Integer</td>
+                        <td><span class="optional">否</span></td>
+                        <td>每页数量（默认10）</td>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <td>productCode</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品编号（模糊查询）</td>
+                        <td>"P001"</td>
+                    </tr>
+                    <tr>
+                        <td>productName</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品名称（模糊查询）</td>
+                        <td>"笔记本"</td>
+                    </tr>
+                    <tr>
+                        <td>lowStock</td>
+                        <td>Boolean</td>
+                        <td><span class="optional">否</span></td>
+                        <td>是否只显示低库存（低于预警值）</td>
+                        <td>true</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "pageNum": 1,
+  "pageSize": 10,
+  "lowStock": true
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "查询成功",
+  "data": {
+    "total": 2,
+    "pageNum": 1,
+    "pageSize": 10,
+    "pages": 1,
+    "list": [
+      {
+        "id": 1,
+        "productId": 1,
+        "productCode": "P001",
+        "productName": "笔记本电脑",
+        "unit": "台",
+        "quantity": 8,
+        "minQuantity": 10,
+        "warehouseLocation": "A区货架",
+        "alertStatus": "低于预警值",
+        "updateTime": "2025-12-19 14:30:00"
+      }
+    ]
+  }
+}</pre></div>
+            </div>
+
+            <!-- 2.2 查看库存详情 -->
+            <div class="api-card" id="inventory-detail">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">2.2 查看库存详情</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/inventory/detail
+                    </div>
+                    <p><strong>接口描述</strong>: 查看指定商品的库存详情，包含数据一致性验证</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>productId</td>
+                        <td>Long</td>
+                        <td><span class="required">是</span></td>
+                        <td>商品ID</td>
+                        <td>1</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "productId": 1
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "查询成功",
+  "data": {
+    "productId": 1,
+    "productCode": "P001",
+    "productName": "笔记本电脑",
+    "unit": "台",
+    "price": 5999.00,
+    "quantity": 50,
+    "minQuantity": 10,
+    "warehouseLocation": "A区货架",
+    "totalIn": 100,
+    "totalOut": 50,
+    "calculatedQuantity": 50,
+    "consistencyStatus": "一致",
+    "alertStatus": "正常",
+    "updateTime": "2025-12-19 14:30:00"
+  }
+}</pre></div>
+            </div>
+
+            <!-- 2.3 设置库存预警值 -->
+            <div class="api-card" id="inventory-alert">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">2.3 设置库存预警值</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/inventory/setMinQuantity
+                    </div>
+                    <p><strong>接口描述</strong>: 设置商品的最低库存预警值</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>productId</td>
+                        <td>Long</td>
+                        <td><span class="required">是</span></td>
+                        <td>商品ID</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>minQuantity</td>
+                        <td>Integer</td>
+                        <td><span class="required">是</span></td>
+                        <td>最低库存预警值</td>
+                        <td>20</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "productId": 1,
+  "minQuantity": 20
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "设置成功",
+  "data": {
+    "productId": 1,
+    "productCode": "P001",
+    "productName": "笔记本电脑",
+    "quantity": 50,
+    "minQuantity": 20,
+    "alertStatus": "正常",
+    "updateTime": "2025-12-19 15:30:00"
+  }
+}</pre></div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- 3. 进出货管理接口 -->
+        <section id="stock">
+            <h2>3. 进出货管理接口</h2>
+
+            <!-- 3.1 商品入库 -->
+            <div class="api-card" id="stock-in">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">3.1 商品入库</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/stock/in
+                    </div>
+                    <p><strong>接口描述</strong>: 商品入库操作，自动增加库存并生成入库记录</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>productId</td>
+                        <td>Long</td>
+                        <td><span class="required">是</span></td>
+                        <td>商品ID</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>quantity</td>
+                        <td>Integer</td>
+                        <td><span class="required">是</span></td>
+                        <td>入库数量（必须>0）</td>
+                        <td>50</td>
+                    </tr>
+                    <tr>
+                        <td>remark</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>备注信息</td>
+                        <td>"首次进货"</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "productId": 1,
+  "quantity": 50,
+  "remark": "首次进货"
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "入库成功",
+  "data": {
+    "recordId": 1,
+    "productId": 1,
+    "productCode": "P001",
+    "productName": "笔记本电脑",
+    "type": "IN",
+    "quantity": 50,
+    "beforeQuantity": 0,
+    "afterQuantity": 50,
+    "remark": "首次进货",
+    "createTime": "2025-12-19 10:30:00"
+  }
+}</pre></div>
+            </div>
+
+            <!-- 3.2 商品出库 -->
+            <div class="api-card" id="stock-out">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">3.2 商品出库</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/stock/out
+                    </div>
+                    <p><strong>接口描述</strong>: 商品出库操作，自动减少库存并生成出库记录，检查库存充足性和预警状态</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>productId</td>
+                        <td>Long</td>
+                        <td><span class="required">是</span></td>
+                        <td>商品ID</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>quantity</td>
+                        <td>Integer</td>
+                        <td><span class="required">是</span></td>
+                        <td>出库数量（必须>0）</td>
+                        <td>30</td>
+                    </tr>
+                    <tr>
+                        <td>remark</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>备注信息</td>
+                        <td>"销售出库"</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "productId": 1,
+  "quantity": 30,
+  "remark": "销售出库"
+}</pre></div>
+
+                <h4>响应示例（成功 - 无预警）</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "出库成功",
+  "data": {
+    "recordId": 2,
+    "productId": 1,
+    "productCode": "P001",
+    "productName": "笔记本电脑",
+    "type": "OUT",
+    "quantity": 30,
+    "beforeQuantity": 50,
+    "afterQuantity": 20,
+    "remark": "销售出库",
+    "createTime": "2025-12-19 11:00:00",
+    "alertStatus": "正常"
+  }
+}</pre></div>
+
+                <h4>响应示例（成功 - 有预警）</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "出库成功，库存低于预警值",
+  "data": {
+    "recordId": 3,
+    "productId": 1,
+    "productCode": "P001",
+    "productName": "笔记本电脑",
+    "type": "OUT",
+    "quantity": 15,
+    "beforeQuantity": 20,
+    "afterQuantity": 5,
+    "remark": "销售出库",
+    "createTime": "2025-12-19 14:00:00",
+    "alertStatus": "低于预警值",
+    "minQuantity": 10
+  }
+}</pre></div>
+
+                <h4>响应示例（失败 - 库存不足）</h4>
+                <div class="code-block"><pre>{
+  "code": 400,
+  "message": "库存不足，当前库存: 5，需要出库: 30",
+  "data": {
+    "productId": 1,
+    "currentQuantity": 5,
+    "requestQuantity": 30
+  }
+}</pre></div>
+            </div>
+
+            <!-- 3.3 查询进出货记录 -->
+            <div class="api-card" id="stock-records">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">3.3 查询进出货记录</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/stock/records
+                    </div>
+                    <p><strong>接口描述</strong>: 分页查询进出货记录</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>pageNum</td>
+                        <td>Integer</td>
+                        <td><span class="optional">否</span></td>
+                        <td>页码（默认1）</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>pageSize</td>
+                        <td>Integer</td>
+                        <td><span class="optional">否</span></td>
+                        <td>每页数量（默认10）</td>
+                        <td>10</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "pageNum": 1,
+  "pageSize": 10
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "查询成功",
+  "data": {
+    "total": 3,
+    "pageNum": 1,
+    "pageSize": 10,
+    "pages": 1,
+    "list": [
+      {
+        "id": 3,
+        "productId": 1,
+        "productCode": "P001",
+        "productName": "笔记本电脑",
+        "type": "OUT",
+        "quantity": 15,
+        "beforeQuantity": 20,
+        "afterQuantity": 5,
+        "remark": "销售出库",
+        "createTime": "2025-12-19 14:00:00"
+      },
+      {
+        "id": 2,
+        "productId": 1,
+        "productCode": "P001",
+        "productName": "笔记本电脑",
+        "type": "OUT",
+        "quantity": 30,
+        "beforeQuantity": 50,
+        "afterQuantity": 20,
+        "remark": "销售出库",
+        "createTime": "2025-12-19 11:00:00"
+      },
+      {
+        "id": 1,
+        "productId": 1,
+        "productCode": "P001",
+        "productName": "笔记本电脑",
+        "type": "IN",
+        "quantity": 50,
+        "beforeQuantity": 0,
+        "afterQuantity": 50,
+        "remark": "首次进货",
+        "createTime": "2025-12-19 10:30:00"
+      }
+    ]
+  }
+}</pre></div>
+            </div>
+
+            <!-- 3.4 按条件筛选记录 -->
+            <div class="api-card" id="stock-filter">
+                <div class="api-header">
+                    <h3 style="margin: 0; padding: 0; border: none;">3.4 按条件筛选记录</h3>
+                    <div class="api-url">
+                        <span class="method-badge">POST</span> /api/stock/records/filter
+                    </div>
+                    <p><strong>接口描述</strong>: 按条件筛选进出货记录，支持按商品、操作类型、时间范围筛选</p>
+                </div>
+
+                <h4>请求参数</h4>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                        <th>示例</th>
+                    </tr>
+                    <tr>
+                        <td>pageNum</td>
+                        <td>Integer</td>
+                        <td><span class="optional">否</span></td>
+                        <td>页码（默认1）</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>pageSize</td>
+                        <td>Integer</td>
+                        <td><span class="optional">否</span></td>
+                        <td>每页数量（默认10）</td>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <td>productId</td>
+                        <td>Long</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品ID</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>productCode</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>商品编号</td>
+                        <td>"P001"</td>
+                    </tr>
+                    <tr>
+                        <td>type</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>操作类型（IN/OUT）</td>
+                        <td>"OUT"</td>
+                    </tr>
+                    <tr>
+                        <td>startTime</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>开始时间（yyyy-MM-dd HH:mm:ss）</td>
+                        <td>"2025-12-19 00:00:00"</td>
+                    </tr>
+                    <tr>
+                        <td>endTime</td>
+                        <td>String</td>
+                        <td><span class="optional">否</span></td>
+                        <td>结束时间（yyyy-MM-dd HH:mm:ss）</td>
+                        <td>"2025-12-19 23:59:59"</td>
+                    </tr>
+                </table>
+
+                <h4>请求示例</h4>
+                <div class="code-block"><pre>{
+  "pageNum": 1,
+  "pageSize": 10,
+  "productCode": "P001",
+  "type": "OUT",
+  "startTime": "2025-12-19 00:00:00",
+  "endTime": "2025-12-19 23:59:59"
+}</pre></div>
+
+                <h4>响应示例</h4>
+                <div class="code-block"><pre>{
+  "code": 200,
+  "message": "查询成功",
+  "data": {
+    "total": 2,
+    "pageNum": 1,
+    "pageSize": 10,
+    "pages": 1,
+    "list": [
+      {
+        "id": 3,
+        "productId": 1,
+        "productCode": "P001",
+        "productName": "笔记本电脑",
+        "type": "OUT",
+        "quantity": 15,
+        "beforeQuantity": 20,
+        "afterQuantity": 5,
+        "remark": "销售出库",
+        "createTime": "2025-12-19 14:00:00"
+      },
+      {
+        "id": 2,
+        "productId": 1,
+        "productCode": "P001",
+        "productName": "笔记本电脑",
+        "type": "OUT",
+        "quantity": 30,
+        "beforeQuantity": 50,
+        "afterQuantity": 20,
+        "remark": "销售出库",
+        "createTime": "2025-12-19 11:00:00"
+      }
+    ]
+  }
+}</pre></div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- 4. 通用响应格式 -->
+        <section id="response">
+            <h2>4. 通用响应格式</h2>
+
+            <p>所有接口统一使用以下响应格式：</p>
+
+            <div class="code-block"><pre>{
+  "code": 200,
+  "message": "操作成功",
+  "data": {}
+}</pre></div>
+
+            <h3>响应字段说明</h3>
+            <table>
+                <tr>
+                    <th>字段名</th>
+                    <th>类型</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>code</td>
+                    <td>Integer</td>
+                    <td>响应状态码（200=成功，其他为错误码）</td>
+                </tr>
+                <tr>
+                    <td>message</td>
+                    <td>String</td>
+                    <td>响应消息</td>
+                </tr>
+                <tr>
+                    <td>data</td>
+                    <td>Object/Array/null</td>
+                    <td>响应数据，可能为对象、数组或null</td>
+                </tr>
+            </table>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- 5. 错误码说明 -->
+        <section id="error">
+            <h2>5. 错误码说明</h2>
+
+            <table>
+                <tr>
+                    <th>错误码</th>
+                    <th>说明</th>
+                    <th>示例场景</th>
+                </tr>
+                <tr>
+                    <td><span class="status-code status-200">200</span></td>
+                    <td>成功</td>
+                    <td>操作成功</td>
+                </tr>
+                <tr>
+                    <td><span class="status-code status-400">400</span></td>
+                    <td>请求参数错误</td>
+                    <td>必填参数缺失、参数格式错误</td>
+                </tr>
+                <tr>
+                    <td><span class="status-code status-404">404</span></td>
+                    <td>资源不存在</td>
+                    <td>商品ID不存在</td>
+                </tr>
+                <tr>
+                    <td><span class="status-code status-400">409</span></td>
+                    <td>资源冲突</td>
+                    <td>商品编号重复</td>
+                </tr>
+                <tr>
+                    <td><span class="status-code status-400">422</span></td>
+                    <td>业务逻辑错误</td>
+                    <td>库存不足、有库存无法删除等</td>
+                </tr>
+                <tr>
+                    <td><span class="status-code status-404">500</span></td>
+                    <td>服务器内部错误</td>
+                    <td>数据库异常、未知错误</td>
+                </tr>
+            </table>
+
+            <h3>常见错误响应示例</h3>
+
+            <h4>参数错误</h4>
+            <div class="code-block"><pre>{
+  "code": 400,
+  "message": "参数错误: productCode不能为空",
+  "data": null
+}</pre></div>
+
+            <h4>资源不存在</h4>
+            <div class="code-block"><pre>{
+  "code": 404,
+  "message": "商品不存在，ID: 999",
+  "data": null
+}</pre></div>
+
+            <h4>商品编号重复</h4>
+            <div class="code-block"><pre>{
+  "code": 409,
+  "message": "商品编号已存在: P001",
+  "data": {
+    "existingProductId": 1
+  }
+}</pre></div>
+
+            <h4>业务逻辑错误</h4>
+            <div class="code-block"><pre>{
+  "code": 422,
+  "message": "库存不足，当前库存: 5，需要出库: 30",
+  "data": {
+    "productId": 1,
+    "currentQuantity": 5,
+    "requestQuantity": 30
+  }
+}</pre></div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- 附录 -->
+        <section>
+            <h2>附录</h2>
+
+            <h3>A. 数据类型说明</h3>
+            <ul>
+                <li><strong>String</strong>: 字符串类型</li>
+                <li><strong>Integer</strong>: 整数类型</li>
+                <li><strong>Long</strong>: 长整型（用于ID）</li>
+                <li><strong>BigDecimal</strong>: 高精度数值类型（用于价格、金额）</li>
+                <li><strong>Boolean</strong>: 布尔类型（true/false）</li>
+            </ul>
+
+            <h3>B. 时间格式</h3>
+            <p>所有时间字段统一使用格式：<code>yyyy-MM-dd HH:mm:ss</code></p>
+            <p>示例：<code>2025-12-19 10:30:00</code></p>
+
+            <h3>C. 分页参数说明</h3>
+            <ul>
+                <li><strong>pageNum</strong>: 页码，从1开始</li>
+                <li><strong>pageSize</strong>: 每页数量</li>
+                <li><strong>total</strong>: 总记录数</li>
+                <li><strong>pages</strong>: 总页数</li>
+            </ul>
+
+            <h3>D. 接口调用示例（cURL）</h3>
+
+            <h4>添加商品</h4>
+            <div class="code-block"><pre>curl -X POST http://localhost:8080/api/product/add \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productCode": "P001",
+    "productName": "笔记本电脑",
+    "category": "电子产品",
+    "unit": "台",
+    "price": 5999.00,
+    "description": "ThinkPad X1 Carbon"
+  }'</pre></div>
+
+            <h4>商品入库</h4>
+            <div class="code-block"><pre>curl -X POST http://localhost:8080/api/stock/in \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productId": 1,
+    "quantity": 50,
+    "remark": "首次进货"
+  }'</pre></div>
+
+            <h4>商品出库</h4>
+            <div class="code-block"><pre>curl -X POST http://localhost:8080/api/stock/out \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productId": 1,
+    "quantity": 30,
+    "remark": "销售出库"
+  }'</pre></div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer style="margin-top: 60px; padding-top: 20px; border-top: 2px solid #eee; text-align: center; color: #999;">
+            <p>库存管理系统 (WMS) - API接口文档</p>
+            <p>文档版本: v1.0 | 最后更新: 2025-12-19</p>
+            <p style="font-size: 12px; margin-top: 10px;">
+                维护者: WMS开发团队
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // 页面加载完成
+        window.addEventListener('load', function() {
+            console.log('API接口文档加载完成');
+        });
+    </script>
+</body>
+</html>

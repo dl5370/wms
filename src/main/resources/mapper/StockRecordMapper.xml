@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wenhao.wms.mapper.StockRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.wenhao.wms.entity.StockRecord">
+        <id column="id" property="id"/>
+        <result column="product_id" property="productId"/>
+        <result column="type" property="type"/>
+        <result column="quantity" property="quantity"/>
+        <result column="before_quantity" property="beforeQuantity"/>
+        <result column="after_quantity" property="afterQuantity"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.wenhao.wms.entity.StockRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO stock_record (product_id, type, quantity, before_quantity, after_quantity, remark)
+        VALUES (#{productId}, #{type}, #{quantity}, #{beforeQuantity}, #{afterQuantity}, #{remark})
+    </insert>
+
+    <select id="countByProductId" parameterType="long" resultType="long">
+        SELECT COUNT(*) FROM stock_record WHERE product_id = #{productId}
+    </select>
+
+    <select id="selectList" parameterType="com.wenhao.wms.dto.StockRecordDTO" resultType="map">
+        SELECT
+            sr.id,
+            sr.product_id AS productId,
+            p.product_code AS productCode,
+            p.product_name AS productName,
+            sr.type,
+            sr.quantity,
+            sr.before_quantity AS beforeQuantity,
+            sr.after_quantity AS afterQuantity,
+            sr.remark,
+            sr.create_time AS createTime
+        FROM stock_record sr
+        INNER JOIN product p ON sr.product_id = p.id
+        <where>
+            <if test="productId != null">
+                AND sr.product_id = #{productId}
+            </if>
+            <if test="productCode != null and productCode != ''">
+                AND p.product_code = #{productCode}
+            </if>
+            <if test="type != null and type != ''">
+                AND sr.type = #{type}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND sr.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND sr.create_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY sr.create_time DESC
+        <if test="pageNum != null and pageSize != null">
+            LIMIT #{pageSize} OFFSET #{pageNum}
+        </if>
+    </select>
+
+    <select id="countList" parameterType="com.wenhao.wms.dto.StockRecordDTO" resultType="long">
+        SELECT COUNT(*)
+        FROM stock_record sr
+        INNER JOIN product p ON sr.product_id = p.id
+        <where>
+            <if test="productId != null">
+                AND sr.product_id = #{productId}
+            </if>
+            <if test="productCode != null and productCode != ''">
+                AND p.product_code = #{productCode}
+            </if>
+            <if test="type != null and type != ''">
+                AND sr.type = #{type}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND sr.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND sr.create_time &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectTotalByProductId" parameterType="long" resultType="map">
+        SELECT
+            product_id AS productId,
+            SUM(CASE WHEN type = 'IN' THEN quantity ELSE 0 END) AS totalIn,
+            SUM(CASE WHEN type = 'OUT' THEN quantity ELSE 0 END) AS totalOut
+        FROM stock_record
+        WHERE product_id = #{productId}
+        GROUP BY product_id
+    </select>
+
+</mapper>

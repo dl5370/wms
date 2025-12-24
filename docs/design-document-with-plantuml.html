@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存管理系统 - 完整设计文档（含PlantUML源码）</title>
+    <style>
+        @media print {
+            @page {
+                margin: 2cm;
+                size: A4;
+            }
+            body {
+                margin: 0;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "SimSun", Arial, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #34495e;
+            font-size: 24px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 20px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #666;
+            font-size: 16px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .meta {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        table th {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        table td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+        }
+
+        table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: "Courier New", Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .plantuml-source {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .plantuml-source pre {
+            margin: 0;
+            font-family: "Courier New", Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .copy-btn:hover {
+            background: #2980b9;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .note-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .note-danger {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .note-info {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .formula {
+            background: #f0f0f0;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: "Courier New", monospace;
+        }
+
+        .button-group {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 5px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: background 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .button:hover {
+            background: #2980b9;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            margin: 8px 0;
+        }
+
+        .toc a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .diagram-container {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+        }
+
+        .diagram-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .diagram-caption {
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .highlight {
+            background: #ffeb3b;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .plantuml-actions {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .plantuml-actions a {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 5px;
+            background: #27ae60;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .plantuml-actions a:hover {
+            background: #229954;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>库存管理系统 (WMS) 设计文档 <span class="badge">含源码版</span></h1>
+        <div class="meta">
+            项目: wenhao-wms | 版本: v3.0-final | 日期: 2025-12-19 | 单用户 + 无外键 + PlantUML源码
+        </div>
+
+        <div class="note note-success">
+            <strong>📌 本文档特点</strong><br>
+            ✓ <strong>包含PlantUML源码</strong>：可直接复制到在线编辑器查看<br>
+            ✓ <strong>一键复制功能</strong>：点击"复制源码"按钮即可<br>
+            ✓ <strong>在线渲染链接</strong>：自动生成PlantUML在线查看链接<br>
+            ✓ <strong>无外键设计</strong>：由业务代码保证数据完整性
+        </div>
+
+        <div class="button-group no-print">
+            <button class="button" onclick="window.print()">打印/导出PDF</button>
+            <a href="database-schema-no-fk.sql" class="button">下载建表SQL</a>
+        </div>
+
+        <!-- 目录 -->
+        <div class="toc">
+            <h3>📑 目录</h3>
+            <ul>
+                <li><a href="#overview">1. 系统概述</a></li>
+                <li><a href="#use-cases">2. 用例图</a></li>
+                <li><a href="#entity-diagram">3. 实体关系图</a></li>
+                <li><a href="#sequence-diagram">4. 时序图</a></li>
+                <li><a href="#database">5. 数据库设计（无外键）</a></li>
+                <li><a href="#consistency">6. 数据一致性保证</a></li>
+                <li><a href="#implementation">7. 实现步骤</a></li>
+            </ul>
+        </div>
+
+        <!-- 1. 系统概述 -->
+        <section id="overview">
+            <h2>1. 系统概述</h2>
+
+            <h3>1.1 核心特点</h3>
+            <ul>
+                <li><strong>单用户系统</strong>: Root用户拥有全部权限</li>
+                <li><strong>无外键设计</strong>: 便于维护，性能更好</li>
+                <li><strong>低并发优化</strong>: 简化的事务控制</li>
+                <li><strong>11个核心用例</strong>: 商品(4) + 库存(3) + 进出货(4)</li>
+            </ul>
+
+            <h3>1.2 技术栈</h3>
+            <table>
+                <tr>
+                    <th>技术</th>
+                    <th>版本</th>
+                </tr>
+                <tr>
+                    <td>Spring Boot</td>
+                    <td>4.0.1</td>
+                </tr>
+                <tr>
+                    <td>MyBatis</td>
+                    <td>4.0.0</td>
+                </tr>
+                <tr>
+                    <td>Thymeleaf</td>
+                    <td>Latest</td>
+                </tr>
+                <tr>
+                    <td>MySQL</td>
+                    <td>8.0+</td>
+                </tr>
+                <tr>
+                    <td>Java</td>
+                    <td>17</td>
+                </tr>
+            </table>
+        </section>
+
+        <div class="page-break"></div>
+
+        <!-- 2. 用例图 -->
+        <section id="use-cases">
+            <h2>2. 用例图</h2>
+
+            <h3>2.1 PlantUML源码</h3>
+            <div class="plantuml-source">
+                <button class="copy-btn" onclick="copyToClipboard('usecase-source')">复制源码</button>
+                <pre id="usecase-source">@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Root用户" as Root
+
+rectangle "库存管理系统 WMS (简化版)" {
+
+  package "商品管理" {
+    usecase "添加商品" as UC1
+    usecase "查询商品列表" as UC2
+    usecase "修改商品信息" as UC3
+    usecase "删除商品" as UC4
+  }
+
+  package "库存管理" {
+    usecase "查看库存列表" as UC5
+    usecase "查看库存详情" as UC6
+    usecase "设置库存预警值" as UC7
+  }
+
+  package "进出货管理" {
+    usecase "商品入库" as UC8
+    usecase "商品出库" as UC9
+    usecase "查询进出货记录" as UC10
+    usecase "按条件筛选记录" as UC11
+  }
+}
+
+Root --> UC1
+Root --> UC2
+Root --> UC3
+Root --> UC4
+Root --> UC5
+Root --> UC6
+Root --> UC7
+Root --> UC8
+Root --> UC9
+Root --> UC10
+Root --> UC11
+
+UC8 ..> UC6 : <<include>>
+UC9 ..> UC6 : <<include>>
+
+note right of UC8
+  入库操作：
+  1. 选择商品
+  2. 输入入库数量
+  3. 自动增加库存
+  4. 生成入库记录
+end note
+
+note right of UC9
+  出库操作：
+  1. 选择商品
+  2. 输入出库数量
+  3. 检查库存充足性
+  4. 自动减少库存
+  5. 生成出库记录
+  6. 低于预警值时提示
+end note
+
+note bottom of Root
+  单用户系统
+  Root用户拥有全部权限
+  无需登录认证
+end note
+
+@enduml</pre>
+            </div>
+
+            <div class="plantuml-actions no-print">
+                <a href="http://www.plantuml.com/plantuml/uml/" target="_blank">
+                    🔗 打开PlantUML在线编辑器（复制上面的源码粘贴进去）
+                </a>
+            </div>
+
+            <h3>2.2 用例模块说明</h3>
+            <div class="code-block">
+Root用户 (单用户，全权限)
+│
+├── 商品管理 (4个用例)
+│   ├── UC1: 添加商品
+│   ├── UC2: 查询商品列表
+│   ├── UC3: 修改商品信息
+│   └── UC4: 删除商品
+│
+├── 库存管理 (3个用例)
+│   ├── UC5: 查看库存列表
+│   ├── UC6: 查看库存详情
+│   └── UC7: 设置库存预警值
+│
+└── 进出货管理 (4个用例)
+    ├── UC8: 商品入库 ──→ 包含 UC6
+    ├── UC9: 商品出库 ──→ 包含 UC6
+    ├── UC10: 查询进出货记录
+    └── UC11: 按条件筛选记录
+
+总计: 11个用例
+            </div>
+        </section>
+
+        <div class="page-break"></div>
+
+        <!-- 3. 实体关系图 -->
+        <section id="entity-diagram">
+            <h2>3. 实体关系图</h2>
+
+            <h3>3.1 PlantUML源码</h3>
+            <div class="plantuml-source">
+                <button class="copy-btn" onclick="copyToClipboard('entity-source')">复制源码</button>
+                <pre id="entity-source">@startuml
+
+class Product {
+    - Long id
+    - String productCode
+    - String productName
+    - String category
+    - String unit
+    - BigDecimal price
+    - String description
+    - Date createTime
+    - Date updateTime
+}
+
+class Inventory {
+    - Long id
+    - Long productId
+    - Integer quantity
+    - Integer minQuantity
+    - String warehouseLocation
+    - Date updateTime
+}
+
+class StockRecord {
+    - Long id
+    - Long productId
+    - StockType type
+    - Integer quantity
+    - Integer beforeQuantity
+    - Integer afterQuantity
+    - String remark
+    - Date createTime
+}
+
+enum StockType {
+    IN
+    OUT
+}
+
+Product "1" ..> "1" Inventory : 无外键\n业务代码保证 >
+Product "1" ..> "0..*" StockRecord : 无外键\n业务代码保证 >
+StockRecord --> StockType : 使用 >
+
+note right of Inventory::quantity
+  **核心约束**:
+  quantity >= 0 (CHECK约束)
+
+  **一致性公式**:
+  quantity = Σ(IN) - Σ(OUT)
+
+  由事务保证
+end note
+
+note left of StockRecord
+  **记录不可修改**
+  只能新增，不能删除或修改
+  保证历史数据可追溯
+
+  **无外键约束**
+  删除商品前需检查记录
+end note
+
+note bottom of Product
+  **无外键设计**
+  提高性能和灵活性
+  业务代码验证完整性
+end note
+
+@enduml</pre>
+            </div>
+
+            <div class="plantuml-actions no-print">
+                <a href="http://www.plantuml.com/plantuml/uml/" target="_blank">
+                    🔗 打开PlantUML在线编辑器（复制上面的源码粘贴进去）
+                </a>
+            </div>
+
+            <h3>3.2 关系说明</h3>
+            <table>
+                <tr>
+                    <th>关系</th>
+                    <th>说明</th>
+                    <th>保证方式</th>
+                </tr>
+                <tr>
+                    <td>product → inventory</td>
+                    <td>1:1 关系（虚线=无外键）</td>
+                    <td>业务代码在操作inventory前验证product_id存在</td>
+                </tr>
+                <tr>
+                    <td>product → stock_record</td>
+                    <td>1:N 关系（虚线=无外键）</td>
+                    <td>业务代码在插入记录前验证product_id存在</td>
+                </tr>
+                <tr>
+                    <td>数据一致性</td>
+                    <td>库存 = Σ入库 - Σ出库</td>
+                    <td>事务 + CHECK约束 + 定期验证SQL</td>
+                </tr>
+            </table>
+        </section>
+
+        <div class="page-break"></div>
+
+        <!-- 4. 时序图 -->
+        <section id="sequence-diagram">
+            <h2>4. 时序图 - 出库操作</h2>
+
+            <h3>4.1 PlantUML源码</h3>
+            <div class="plantuml-source">
+                <button class="copy-btn" onclick="copyToClipboard('sequence-source')">复制源码</button>
+                <pre id="sequence-source">@startuml
+actor "Root用户" as User
+participant "Controller" as C
+participant "StockService" as S
+participant "ProductMapper" as P
+participant "InventoryMapper" as I
+participant "StockRecordMapper" as R
+database "MySQL" as DB
+
+User -> C: POST /stock/out\n{productId, quantity}
+activate C
+
+C -> S: stockOut(productId, quantity)
+activate S
+
+note over S
+  @Transactional
+  开始事务
+end note
+
+' 验证商品ID存在（业务代码）
+S -> P: selectById(productId)
+activate P
+P -> DB: SELECT * FROM product WHERE id = ?
+DB --> P: product data
+P --> S: Product
+deactivate P
+
+alt 商品不存在
+    S --> C: 错误：商品不存在
+    C --> User: 400 Bad Request
+    note over S: 事务自动回滚
+else 商品存在
+
+    ' 查询库存
+    S -> I: selectByProductId(productId)
+    activate I
+    I -> DB: SELECT * FROM inventory WHERE product_id = ?
+    DB --> I: inventory data
+    I --> S: Inventory
+    deactivate I
+
+    alt 库存不足
+        S --> C: 错误：库存不足
+        C --> User: 400 Bad Request
+        note over S: 事务自动回滚
+    else 库存充足
+
+        S -> S: 计算新库存\nnewQty = currentQty - quantity
+
+        ' 更新库存
+        S -> I: updateQuantity(productId, newQty)
+        activate I
+        I -> DB: UPDATE inventory SET quantity = ?
+        DB --> I: success
+        I --> S: success
+        deactivate I
+
+        ' 插入记录
+        S -> R: insert(record)
+        activate R
+        R -> DB: INSERT INTO stock_record
+        DB --> R: success
+        R --> S: success
+        deactivate R
+
+        note over S
+          事务提交
+        end note
+
+        S -> S: 检查预警\nif (newQty < minQty)
+
+        S --> C: 出库成功 + 预警信息
+        C --> User: 200 OK
+    end
+end
+
+deactivate S
+deactivate C
+
+note over S, DB
+  **关键点**:
+  1. 业务代码验证product_id存在
+  2. 无需FOR UPDATE悲观锁
+  3. 依赖@Transactional保证原子性
+  4. CHECK约束防止负库存
+end note
+
+@enduml</pre>
+            </div>
+
+            <div class="plantuml-actions no-print">
+                <a href="http://www.plantuml.com/plantuml/uml/" target="_blank">
+                    🔗 打开PlantUML在线编辑器（复制上面的源码粘贴进去）
+                </a>
+            </div>
+
+            <h3>4.2 关键步骤说明</h3>
+            <ol>
+                <li><strong>验证商品ID</strong>: 业务代码查询product表，确保商品存在（替代外键）</li>
+                <li><strong>查询库存</strong>: 获取当前库存和预警值</li>
+                <li><strong>检查充足性</strong>: 判断 当前库存 >= 出库量</li>
+                <li><strong>更新库存</strong>: UPDATE inventory SET quantity = ?</li>
+                <li><strong>记录操作</strong>: INSERT stock_record (包含before/after)</li>
+                <li><strong>提交事务</strong>: 确保原子性，失败则回滚</li>
+                <li><strong>预警检查</strong>: 判断新库存是否低于预警值</li>
+            </ol>
+        </section>
+
+        <div class="page-break"></div>
+
+        <!-- 5. 数据库设计 -->
+        <section id="database">
+            <h2>5. 数据库设计（无外键版本）</h2>
+
+            <div class="note note-warning">
+                <strong>⚠️ 无外键设计说明</strong><br>
+                为了便于维护和提高性能，本系统<span class="highlight">不使用外键约束</span>。
+                数据完整性由业务代码保证。
+            </div>
+
+            <h3>5.1 三张核心表</h3>
+
+            <h4>① 商品表 (product)</h4>
+            <div class="code-block"><pre>-- ============================================
+-- 商品表 (product)
+-- 说明: 存储商品基本信息
+-- ============================================
+CREATE TABLE product (
+    -- 主键
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+
+    -- 商品基本信息
+    product_code    VARCHAR(50)  NOT NULL UNIQUE COMMENT '商品编号（唯一）',
+    product_name    VARCHAR(200) NOT NULL        COMMENT '商品名称',
+    category        VARCHAR(100)                 COMMENT '商品分类',
+    unit            VARCHAR(20)  NOT NULL        COMMENT '计量单位（个/箱/kg等）',
+    price           DECIMAL(10,2)                COMMENT '单价',
+    description     VARCHAR(500)                 COMMENT '商品描述',
+
+    -- 时间戳
+    create_time     TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time     TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                              ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+
+    -- 索引
+    INDEX idx_product_code (product_code),
+    INDEX idx_product_name (product_name)
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品表';</pre>
+            </div>
+
+            <h4>② 库存表 (inventory) - 无外键</h4>
+            <div class="code-block"><pre>-- ============================================
+-- 库存表 (inventory)
+-- 说明: 存储商品库存信息，通过product_id关联商品
+-- 重要: 无外键约束，由业务代码保证数据完整性
+-- ============================================
+CREATE TABLE inventory (
+    -- 主键
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+
+    -- 关联字段（无外键）
+    product_id          BIGINT NOT NULL UNIQUE COMMENT '商品ID (无外键约束)',
+
+    -- 库存信息
+    quantity            INT NOT NULL DEFAULT 0 COMMENT '当前库存数量',
+    min_quantity        INT NOT NULL DEFAULT 0 COMMENT '最低库存预警值',
+    warehouse_location  VARCHAR(100)           COMMENT '仓库位置',
+
+    -- 时间戳
+    update_time         TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                                  ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+
+    -- 约束: 防止负库存
+    CHECK (quantity >= 0),
+    CHECK (min_quantity >= 0),
+
+    -- 索引（非外键）
+    INDEX idx_product_id (product_id),
+    INDEX idx_quantity (quantity)
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='库存表-无外键';</pre>
+            </div>
+
+            <h4>③ 进出货记录表 (stock_record) - 无外键</h4>
+            <div class="code-block"><pre>-- ============================================
+-- 进出货记录表 (stock_record)
+-- 说明: 记录所有进出货操作，用于数据审计和追溯
+-- 重要:
+--   1. 无外键约束，由业务代码保证数据完整性
+--   2. 只允许INSERT，禁止UPDATE/DELETE
+--   3. 记录操作前后库存，便于数据验证
+-- ============================================
+CREATE TABLE stock_record (
+    -- 主键
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+
+    -- 关联字段（无外键）
+    product_id          BIGINT NOT NULL COMMENT '商品ID (无外键约束)',
+
+    -- 操作信息
+    type                ENUM('IN', 'OUT') NOT NULL COMMENT '操作类型: IN=入库 OUT=出库',
+    quantity            INT NOT NULL               COMMENT '操作数量',
+
+    -- 审计字段（用于数据验证）
+    before_quantity     INT NOT NULL COMMENT '操作前库存数量',
+    after_quantity      INT NOT NULL COMMENT '操作后库存数量',
+
+    -- 备注和时间
+    remark              VARCHAR(500)     COMMENT '备注信息',
+    create_time         TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+
+    -- 约束: 保证数据合法性
+    CHECK (quantity > 0),            -- 操作数量必须大于0
+    CHECK (before_quantity >= 0),    -- 操作前库存不能为负
+    CHECK (after_quantity >= 0),     -- 操作后库存不能为负
+
+    -- 索引（非外键）
+    INDEX idx_product_id (product_id),
+    INDEX idx_type (type),
+    INDEX idx_create_time (create_time),
+    INDEX idx_product_type (product_id, type)
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='进出货记录表-无外键';</pre>
+            </div>
+
+            <div class="note note-info">
+                <strong>📝 表设计要点</strong><br>
+                1. <strong>无外键约束</strong>: 三张表之间通过product_id逻辑关联，无物理外键<br>
+                2. <strong>CHECK约束</strong>: 使用CHECK约束防止负库存和非法数据<br>
+                3. <strong>索引设计</strong>: 为常用查询字段创建索引，提高查询性能<br>
+                4. <strong>审计字段</strong>: stock_record表记录操作前后库存，便于数据验证<br>
+                5. <strong>时间戳</strong>: 自动记录创建和更新时间
+            </div>
+        </section>
+
+        <div class="page-break"></div>
+
+        <!-- 6. 数据一致性保证 -->
+        <section id="consistency">
+            <h2>6. 数据一致性保证</h2>
+
+            <h3>6.1 核心公式</h3>
+            <div class="formula">
+                当前库存量 = Σ(入库量) - Σ(出库量)
+            </div>
+
+            <h3>6.2 业务代码验证</h3>
+            <div class="code-block">
+@Service
+public class StockService {
+
+    @Transactional
+    public void stockOut(Long productId, Integer quantity) {
+        // 1. 验证商品ID存在（替代外键约束）
+        Product product = productMapper.selectById(productId);
+        if (product == null) {
+            throw new BusinessException("商品不存在，ID: " + productId);
+        }
+
+        // 2. 验证库存记录存在
+        Inventory inv = inventoryMapper.selectByProductId(productId);
+        if (inv == null) {
+            throw new BusinessException("库存记录不存在");
+        }
+
+        // 3. 检查库存充足性
+        if (inv.getQuantity() < quantity) {
+            throw new InsufficientStockException(
+                String.format("库存不足，当前: %d，需要: %d",
+                    inv.getQuantity(), quantity)
+            );
+        }
+
+        // 4. 计算新库存
+        Integer before = inv.getQuantity();
+        Integer after = before - quantity;
+
+        // 5. 更新库存
+        inventoryMapper.updateQuantity(productId, after);
+
+        // 6. 插入记录（包含before/after用于审计）
+        StockRecord record = new StockRecord();
+        record.setProductId(productId);
+        record.setType(StockType.OUT);
+        record.setQuantity(quantity);
+        record.setBeforeQuantity(before);
+        record.setAfterQuantity(after);
+        stockRecordMapper.insert(record);
+
+        // 事务自动提交，失败则回滚
+    }
+}
+            </div>
+
+            <h3>6.3 定期验证SQL</h3>
+
+            <h4>① 全局检查（所有商品）</h4>
+            <div class="code-block"><pre>-- 1. 检查孤立的库存记录（product_id不存在于product表）
+SELECT i.id, i.product_id, '库存表中的商品ID不存在' AS issue
+FROM inventory i
+WHERE NOT EXISTS (SELECT 1 FROM product p WHERE p.id = i.product_id);
+
+-- 2. 检查孤立的进出货记录
+SELECT sr.id, sr.product_id, '记录表中的商品ID不存在' AS issue
+FROM stock_record sr
+WHERE NOT EXISTS (SELECT 1 FROM product p WHERE p.id = sr.product_id);
+
+-- 3. 检查负库存
+SELECT id, product_id, quantity, '库存为负数' AS issue
+FROM inventory
+WHERE quantity < 0;
+
+-- 4. 验证所有商品的数据一致性（库存 = 入库 - 出库）
+SELECT
+    p.id,
+    p.product_code,
+    p.product_name,
+    i.quantity AS current_quantity,
+    COALESCE(SUM(CASE WHEN sr.type='IN' THEN sr.quantity ELSE 0 END), 0) AS total_in,
+    COALESCE(SUM(CASE WHEN sr.type='OUT' THEN sr.quantity ELSE 0 END), 0) AS total_out,
+    (COALESCE(SUM(CASE WHEN sr.type='IN' THEN sr.quantity ELSE 0 END), 0) -
+     COALESCE(SUM(CASE WHEN sr.type='OUT' THEN sr.quantity ELSE 0 END), 0)) AS calculated_quantity,
+    CASE
+        WHEN i.quantity = (COALESCE(SUM(CASE WHEN sr.type='IN' THEN sr.quantity ELSE 0 END), 0) -
+                          COALESCE(SUM(CASE WHEN sr.type='OUT' THEN sr.quantity ELSE 0 END), 0))
+        THEN '✓ 一致'
+        ELSE '✗ 不一致'
+    END AS status
+FROM product p
+LEFT JOIN inventory i ON p.id = i.product_id
+LEFT JOIN stock_record sr ON p.id = sr.product_id
+GROUP BY p.id, p.product_code, p.product_name, i.quantity;</pre>
+            </div>
+
+            <h4>② 单个商品检查（按商品ID）</h4>
+            <div class="code-block"><pre>-- 设置要检查的商品ID
+SET @product_id = 1;
+
+-- 查询该商品的完整信息和一致性验证
+SELECT
+    p.id AS product_id,
+    p.product_code,
+    p.product_name,
+    p.unit,
+    i.quantity AS current_quantity,
+    i.min_quantity AS min_alert_quantity,
+    COALESCE(SUM(CASE WHEN sr.type = 'IN' THEN sr.quantity ELSE 0 END), 0) AS total_in,
+    COALESCE(SUM(CASE WHEN sr.type = 'OUT' THEN sr.quantity ELSE 0 END), 0) AS total_out,
+    (COALESCE(SUM(CASE WHEN sr.type = 'IN' THEN sr.quantity ELSE 0 END), 0) -
+     COALESCE(SUM(CASE WHEN sr.type = 'OUT' THEN sr.quantity ELSE 0 END), 0)) AS calculated_quantity,
+    CASE
+        WHEN i.quantity = (COALESCE(SUM(CASE WHEN sr.type = 'IN' THEN sr.quantity ELSE 0 END), 0) -
+                          COALESCE(SUM(CASE WHEN sr.type = 'OUT' THEN sr.quantity ELSE 0 END), 0))
+        THEN '✓ 一致'
+        ELSE '✗ 不一致'
+    END AS status,
+    CASE
+        WHEN i.quantity < i.min_quantity THEN '⚠️ 低于预警值'
+        ELSE '✓ 正常'
+    END AS stock_alert
+FROM product p
+LEFT JOIN inventory i ON p.id = i.product_id
+LEFT JOIN stock_record sr ON p.id = sr.product_id
+WHERE p.id = @product_id
+GROUP BY p.id, p.product_code, p.product_name, p.unit, i.quantity, i.min_quantity;
+
+-- 查询该商品的所有进出货记录明细（按时间倒序）
+SELECT
+    sr.id AS record_id,
+    sr.type AS operation_type,
+    sr.quantity AS operation_quantity,
+    sr.before_quantity,
+    sr.after_quantity,
+    sr.remark,
+    sr.create_time,
+    CASE
+        WHEN sr.after_quantity - sr.before_quantity = sr.quantity AND sr.type = 'IN'
+        THEN '✓ 计算正确'
+        WHEN sr.before_quantity - sr.after_quantity = sr.quantity AND sr.type = 'OUT'
+        THEN '✓ 计算正确'
+        ELSE '✗ 计算异常'
+    END AS record_validation
+FROM stock_record sr
+WHERE sr.product_id = @product_id
+ORDER BY sr.create_time DESC;</pre>
+            </div>
+
+            <h4>③ 单个商品检查（按商品编号）</h4>
+            <div class="code-block"><pre>-- 设置要检查的商品编号
+SET @product_code = 'P001';
+
+-- 查询该商品的完整信息和一致性验证
+SELECT
+    p.id AS product_id,
+    p.product_code,
+    p.product_name,
+    p.unit,
+    p.price,
+    i.quantity AS current_quantity,
+    i.min_quantity AS min_alert_quantity,
+    i.warehouse_location,
+    COALESCE(SUM(CASE WHEN sr.type = 'IN' THEN sr.quantity ELSE 0 END), 0) AS total_in,
+    COALESCE(SUM(CASE WHEN sr.type = 'OUT' THEN sr.quantity ELSE 0 END), 0) AS total_out,
+    (COALESCE(SUM(CASE WHEN sr.type = 'IN' THEN sr.quantity ELSE 0 END), 0) -
+     COALESCE(SUM(CASE WHEN sr.type = 'OUT' THEN sr.quantity ELSE 0 END), 0)) AS calculated_quantity,
+    CASE
+        WHEN i.quantity = (COALESCE(SUM(CASE WHEN sr.type = 'IN' THEN sr.quantity ELSE 0 END), 0) -
+                          COALESCE(SUM(CASE WHEN sr.type = 'OUT' THEN sr.quantity ELSE 0 END), 0))
+        THEN '✓ 一致'
+        ELSE '✗ 不一致'
+    END AS status,
+    CASE
+        WHEN i.quantity < i.min_quantity THEN '⚠️ 低于预警值'
+        ELSE '✓ 正常'
+    END AS stock_alert,
+    COUNT(sr.id) AS total_records
+FROM product p
+LEFT JOIN inventory i ON p.id = i.product_id
+LEFT JOIN stock_record sr ON p.id = sr.product_id
+WHERE p.product_code = @product_code
+GROUP BY p.id, p.product_code, p.product_name, p.unit, p.price,
+         i.quantity, i.min_quantity, i.warehouse_location;
+
+-- 查询该商品的所有进出货记录明细（按时间倒序）
+SELECT
+    sr.id AS record_id,
+    sr.type AS operation_type,
+    sr.quantity AS operation_quantity,
+    sr.before_quantity,
+    sr.after_quantity,
+    sr.remark,
+    sr.create_time,
+    CASE
+        WHEN sr.after_quantity - sr.before_quantity = sr.quantity AND sr.type = 'IN'
+        THEN '✓ 入库计算正确'
+        WHEN sr.before_quantity - sr.after_quantity = sr.quantity AND sr.type = 'OUT'
+        THEN '✓ 出库计算正确'
+        ELSE '✗ 计算异常'
+    END AS record_validation
+FROM stock_record sr
+INNER JOIN product p ON sr.product_id = p.id
+WHERE p.product_code = @product_code
+ORDER BY sr.create_time DESC;</pre>
+            </div>
+
+            <div class="note note-warning">
+                <strong>⚠️ 维护建议</strong><br>
+                <strong>定期验证（推荐频率）</strong>：<br>
+                1. <strong>每周</strong>：运行全局检查SQL，验证所有商品数据一致性<br>
+                2. <strong>问题排查</strong>：当发现某个商品库存异常时，使用单个商品检查SQL进行详细分析<br>
+                3. <strong>进出货后</strong>：可选择性运行单个商品验证，确认操作正确性<br>
+                <br>
+                <strong>代码层面保证</strong>：<br>
+                4. 在Service层严格验证所有关联关系（product_id存在性）<br>
+                5. 删除商品前必须检查关联的库存和记录<br>
+                6. 监控业务异常日志，及时发现问题
+            </div>
+
+            <div class="note note-info">
+                <strong>💡 使用场景说明</strong><br>
+                <strong>① 全局检查</strong>：适用于定期巡检，查看整个系统的数据健康状况<br>
+                <strong>② 按商品ID检查</strong>：适用于程序内部调用，已知商品ID时快速验证<br>
+                <strong>③ 按商品编号检查</strong>：适用于人工排查，通过商品编号（如P001）查询更方便
+            </div>
+        </section>
+
+        <div class="page-break"></div>
+
+        <!-- 7. 实现步骤 -->
+        <section id="implementation">
+            <h2>7. 实现步骤</h2>
+
+            <table>
+                <tr>
+                    <th>阶段</th>
+                    <th>任务</th>
+                    <th>时间</th>
+                </tr>
+                <tr>
+                    <td><strong>阶段1</strong></td>
+                    <td>环境准备：配置数据库，执行建表SQL（无外键版本）</td>
+                    <td>0.5天</td>
+                </tr>
+                <tr>
+                    <td><strong>阶段2</strong></td>
+                    <td>实体层：创建Entity、DTO类</td>
+                    <td>0.5天</td>
+                </tr>
+                <tr>
+                    <td><strong>阶段3</strong></td>
+                    <td>持久层：Mapper接口 + XML</td>
+                    <td>1天</td>
+                </tr>
+                <tr>
+                    <td><strong>阶段4</strong></td>
+                    <td>业务层：Service实现（<strong>重点：添加商品ID验证逻辑</strong>）</td>
+                    <td>2天</td>
+                </tr>
+                <tr>
+                    <td><strong>阶段5</strong></td>
+                    <td>控制层：Controller + 异常处理</td>
+                    <td>1天</td>
+                </tr>
+                <tr>
+                    <td><strong>阶段6</strong></td>
+                    <td>前端页面：Thymeleaf + Bootstrap</td>
+                    <td>2天</td>
+                </tr>
+                <tr>
+                    <td colspan="2"><strong>总计</strong></td>
+                    <td><strong>7天</strong></td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- 总结 -->
+        <section id="summary">
+            <h2>8. 总结</h2>
+
+            <div class="note note-success">
+                <strong>✓ 核心优势</strong><br>
+                1. <strong>PlantUML源码</strong>：可直接复制到在线编辑器查看图形化UML<br>
+                2. <strong>无外键设计</strong>：提高性能和灵活性，便于维护<br>
+                3. <strong>业务代码保证</strong>：完整的数据验证逻辑替代外键约束<br>
+                4. <strong>单用户系统</strong>：简化权限管理，快速开发<br>
+                5. <strong>7天完成</strong>：核心功能完整，开发周期短
+            </div>
+
+            <h3>8.1 如何查看UML图表</h3>
+            <ol>
+                <li>点击每个图表上方的"复制源码"按钮</li>
+                <li>点击"打开PlantUML在线编辑器"链接</li>
+                <li>将复制的源码粘贴到编辑器左侧</li>
+                <li>右侧会自动显示图形化UML图表</li>
+                <li>可以导出为PNG、SVG等格式</li>
+            </ol>
+
+            <h3>8.2 维护要点</h3>
+            <ul>
+                <li>在Service层严格验证product_id存在性</li>
+                <li>删除商品前检查关联的库存和记录</li>
+                <li>每周运行数据完整性验证SQL</li>
+                <li>监控业务异常日志</li>
+            </ul>
+        </section>
+
+        <!-- 页脚 -->
+        <footer style="margin-top: 60px; padding-top: 20px; border-top: 2px solid #eee; text-align: center; color: #999;">
+            <p>库存管理系统 (WMS) 设计文档 - 含PlantUML源码版</p>
+            <p>文档生成日期: 2025-12-19 | 单用户 + 无外键 + PlantUML源码</p>
+            <p style="font-size: 12px; margin-top: 10px;">
+                <strong>提示</strong>: 点击"复制源码"按钮，然后访问
+                <a href="http://www.plantuml.com/plantuml/uml/" target="_blank">PlantUML在线编辑器</a>
+                查看图形化UML图表
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // 复制到剪贴板
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('✓ PlantUML源码已复制到剪贴板！\n\n请访问: http://www.plantuml.com/plantuml/uml/\n将源码粘贴到左侧编辑器即可查看图形化UML图表。');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        // 备用复制方法
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                alert('✓ PlantUML源码已复制到剪贴板！\n\n请访问: http://www.plantuml.com/plantuml/uml/\n将源码粘贴到左侧编辑器即可查看图形化UML图表。');
+            } catch (err) {
+                alert('复制失败，请手动选择并复制源码');
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        // 页面加载完成
+        window.addEventListener('load', function() {
+            console.log('设计文档加载完成 - 含PlantUML源码版');
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
